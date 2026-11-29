@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token launch radar</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot" aria-hidden="true"></span><div><h1>TOKEN RADAR</h1><p>Which pre-token protocol is worth farming next — and what to do about it.</p></div></div>
+  <div class="snap" id="snapLine">Snapshot 2026-11-14 · DefiLlama protocols ≥ $5M TVL</div>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <section class="model" id="modelBox"></section>
+  <section class="controls">
+    <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search protocols">
+    <select id="cat" aria-label="Filter by category"><option value="">All categories</option></select>
+    <select id="chain" aria-label="Filter by chain"><option value="">All chains</option></select>
+    <select id="sort" aria-label="Sort board">
+      <option value="iv">Sort: implied value ↓</option>
+      <option value="tvl">Sort: TVL ↓</option>
+      <option value="growth">Sort: 7-day growth ↓</option>
+      <option value="age">Sort: longest running ↓</option>
+    </select>
+    <label class="check"><input id="watch" type="checkbox"> Watchlist only</label>
+    <button id="reset" type="button">Reset filters</button>
+    <span class="count" id="count"></span>
+  </section>
+  <div class="layout">
+    <section class="boardWrap">
+      <table id="board">
+        <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>Chains</th><th class="num">TVL</th><th class="num">7d</th><th class="num">Implied value</th><th>Signal</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="legend">Signal: bar length is log10(1 + implied value) relative to the board maximum — a bar at 90% is roughly 10× smaller than the top row. Hover any TVL or implied value for the exact dollar figure. Rank (#) is the protocol’s place on the whole board and never changes when you filter or sort. Share this view: the address bar hash holds the selected protocol, filters and page.</p>
+      <p class="hint">Click any row (or press Enter on it) for its detail view, model breakdown and farm plan. “Records no token” is what DefiLlama records — not proof a token does not exist.</p>
+      <div class="pager" id="pager"></div>
+    </section>
+    <aside class="detail" id="detail"><p class="empty">Select a protocol on the board to see its detail view.</p></aside>
+  </div>
+  <section class="method" id="method">
+    <h2>How the radar works</h2>
+    <p><b>Implied value = exp(a + b × ln(TVL)).</b> The intercept a and slope b are the least-squares fit of ln(market cap) on ln(TVL) over the snapshot’s own token-bearing protocols, recomputed from the sealed snapshot on every run — no hardcoded names or values. A flat ratio (market cap ∝ TVL) would overstate the giants ~7×, because market cap grows slower than TVL (slope ≈ 0.52); the log-log fit fixes that. Growth, age and chain count were tested as extra regressors and dropped: the leave-one-out backtest got worse with them, as it did with category intercepts.</p>
+    <p><b>What counts as pre-token.</b> A protocol records no token (CoinGecko id, symbol and market cap all null) and is not a bridge, canonical bridge, liquid-staking / restaking product, CEX, wrapped or staked product, exchange-branded product or versioned copy — and no category containing Bridge, Staking, Restaking or Wrapper passes either. That is the watchlist’s own rule, re-applied to all 758 protocols and closed by category family. Two closures need facts the snapshot does not carry (it has no parent-protocol field), so they are documented override lists with a source per row in the board file: product lines whose parent token already trades (Avant avUSD, Solv Strategies, GMX Solana, Kava Mint) and products that are themselves the token (Theo thUSD/thBill, Aegis YUSD, Flying Tulip ftUSD, Avant avETH) are excluded. One future token per product family: of Figure Markets, Exponent, Loopscale, Felix, Stellar and Katana only the largest-TVL line is ranked.</p>
+    <p id="flaggedLine"></p>
+    <p id="backtestLine"></p>
+    <p><b>Farm plans</b> are written per activity family (vaults, swaps, perps, prediction markets, lending, CDP minting, basis trading, real-world assets, payments, staking, wrappers, insurance, general) with concrete amounts, gas costs per chain and time. Gas is per chain — cents on Solana and Algorand, dollars on Ethereum, energy on Tron — never one number for all chains. A single-chain protocol is never told to use a second chain it does not have. Plans never assert a points program, a chat server or a snapshot: they say to check whether one exists. They are a starting checklist, not financial advice: verify the official site and contracts before moving funds, and never farm with money you need.</p>
+  </section>
+</main>
+<footer>Token Radar · token-radar-01 · built from the sealed 2026-11-14 snapshot · implied values are this entry’s own claim, never a forecast that a token will launch.</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
